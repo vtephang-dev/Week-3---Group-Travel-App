@@ -105,6 +105,14 @@ export default async function DashboardPage() {
           Signed in as {user.email}
         </Typography>
 
+        {(!profile?.display_name || profile.display_name.includes("@")) && (
+          <Alert severity="info">
+            👋 Welcome! Add your <strong>display name</strong> below so your group
+            sees your name instead of your email — and pick a display currency if
+            you like.
+          </Alert>
+        )}
+
         {pendingForMe.length > 0 && <PendingInvites invites={pendingForMe} />}
 
         <Paper variant="outlined" sx={{ p: 3 }}>

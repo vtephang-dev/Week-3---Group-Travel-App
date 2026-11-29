@@ -365,19 +365,14 @@ export default async function TripPage({
             {
               label: "Members",
               content: (
-                <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                  <MembersSection
-                    tripId={id}
-                    members={members}
-                    inviteUrl={inviteUrl}
-                    currentUserId={user.id}
-                    pendingInvites={pendingInvites}
-                    isOwner={trip.owner_id === user.id}
-                  />
-                  {trip.owner_id === user.id && (
-                    <DeleteTripButton tripId={id} tripName={trip.name} />
-                  )}
-                </Box>
+                <MembersSection
+                  tripId={id}
+                  members={members}
+                  inviteUrl={inviteUrl}
+                  currentUserId={user.id}
+                  pendingInvites={pendingInvites}
+                  isOwner={trip.owner_id === user.id}
+                />
               ),
             },
             {
@@ -427,6 +422,14 @@ export default async function TripPage({
                 <ArrivalsSection tripId={id} arrivals={arrivalRows} currentUserId={user.id} members={members} />
               ),
             },
+            ...(trip.owner_id === user.id
+              ? [
+                  {
+                    label: "Settings",
+                    content: <DeleteTripButton tripId={id} tripName={trip.name} />,
+                  },
+                ]
+              : []),
           ]}
         />
       </Box>

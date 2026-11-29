@@ -773,6 +773,29 @@ export default function ExpensesSection({
                       }`
                     : ""}
                 </Typography>
+                {targetCents > 0 && customSumCents < targetCents && (
+                  <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
+                    {members.map((m) => (
+                      <Button
+                        key={m.user_id}
+                        size="small"
+                        onClick={() => {
+                          const remainder = targetCents - customSumCents;
+                          const currentCents = Math.round(
+                            (parseFloat(customAmounts[m.user_id] ?? "") || 0) * 100,
+                          );
+                          setCustomAmounts((prev) => ({
+                            ...prev,
+                            [m.user_id]: ((currentCents + remainder) / 100).toFixed(2),
+                          }));
+                        }}
+                      >
+                        + {money(targetCents - customSumCents)} to{" "}
+                        {m.user_id === currentUserId ? "you" : m.name}
+                      </Button>
+                    ))}
+                  </Stack>
+                )}
               </Stack>
             )}
             {splitMode === "itemized" && (
