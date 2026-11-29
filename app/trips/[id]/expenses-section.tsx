@@ -18,6 +18,10 @@ import MenuItem from "@mui/material/MenuItem";
 import RadioGroup from "@mui/material/RadioGroup";
 import Radio from "@mui/material/Radio";
 import Chip from "@mui/material/Chip";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
 import { computeItemizedShares, type SplitLine } from "@/utils/split";
 
 type ItemLine = { label: string; amount: string; userIds: string[] };
@@ -123,13 +127,16 @@ export default function ExpensesSection({
   const [amount, setAmount] = useState("");
   const [payTo, setPayTo] = useState("");
   const [payAmount, setPayAmount] = useState("");
-  const [openBreakdown, setOpenBreakdown] = useState<string | null>(null);
+  // The expense whose breakdown dialog is open (click an expense to see it).
+  const [detailExpense, setDetailExpense] = useState<(typeof expenses)[number] | null>(null);
+  // The "record a payment" dialog, opened by tapping a settle-up suggestion.
+  const [settleOpen, setSettleOpen] = useState(false);
   // Guards so a double-click can't record a payment twice or double-delete.
   const [paying, setPaying] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
-  async function recordPayment(e: React.FormEvent) {
-    e.preventDefault();
+  async function recordPayment(e?: React.FormEvent) {
+    e?.preventDefault();
     setError(null);
     const dollars = parseFloat(payAmount);
     if (isNaN(dollars) || dollars <= 0) return setError("Enter a valid payment amount.");
@@ -147,6 +154,7 @@ export default function ExpensesSection({
     if (error) return setError(error.message);
     setPayTo("");
     setPayAmount("");
+    setSettleOpen(false);
     router.refresh();
   }
   // Who shares this expense — default everyone.
@@ -436,70 +444,51 @@ export default function ExpensesSection({
       ) : (
         <>
           <Stack spacing={1}>
-            {expenses.map((e) => {
-              const sum = e.breakdown.reduce((s, b) => s + b.share_cents, 0);
-              const n = e.breakdown.length;
-              const open = openBreakdown === e.id;
-              return (
-                <Box key={e.id}>
-                  <Stack direction="row" sx={{ alignItems: "flex-start", gap: 1 }}>
-                    <Box sx={{ flexGrow: 1 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {e.description} — {expenseAmount(e)}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                        {(e.shared_with.length > 0
-                          ? `Paid by ${e.payer_name} · split with ${e.shared_with.join(", ")}`
-                          : `Paid by ${e.payer_name}`) + ` · added ${addedOn(e.created_at)}`}
-                      </Typography>
-                      {n > 0 && (
-                        <Button
-                          size="small"
-                          onClick={() => setOpenBreakdown(open ? null : e.id)}
-                          aria-expanded={open}
-                          sx={{ textTransform: "none", color: "text.secondary", px: 1 }}
-                        >
-                          How this was split {open ? "▲" : "▼"}
-                        </Button>
-                      )}
-                      {open && (
-                        <Box sx={{ pl: 1, mt: 0.5, borderLeft: "2px solid", borderColor: "divider" }}>
-                          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.5 }}>
-                            {e.split_mode === "custom"
-                              ? "Split by the custom amount set for each person."
-                              : e.split_mode === "itemized"
-                                ? "Split by item — each person's items, plus their share of tax, service and tip in proportion to what they had."
-                                : `Split evenly among ${n} ${n === 1 ? "person" : "people"} — any leftover cents go to the first person so it adds up exactly.`}
-                          </Typography>
-                          <Stack spacing={0.25}>
-                            {e.breakdown.map((b, i) => (
-                              <Typography key={i} variant="body2">
-                                {b.name}: {amountWithCurrency(b.share_cents, e.currency)}
-                              </Typography>
-                            ))}
-                          </Stack>
-                          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                            Adds up to {amountWithCurrency(sum, e.currency)}.
-                          </Typography>
-                        </Box>
-                      )}
-                    </Box>
-                    <Button
-                      size="small"
-                      color="error"
-                      onClick={() => removeExpense(e.id)}
-                      disabled={removingId === e.id}
-                    >
-                      {removingId === e.id ? "Removing…" : "Delete"}
-                    </Button>
-                  </Stack>
-                  <Divider sx={{ mt: 1 }} />
-                </Box>
-              );
-            })}
+            {expenses.map((e) => (
+              <Box key={e.id}>
+                <Stack direction="row" sx={{ alignItems: "flex-start", gap: 1 }}>
+                  <Box
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setDetailExpense(e)}
+                    onKeyDown={(ev) => {
+                      if (ev.key === "Enter" || ev.key === " ") setDetailExpense(e);
+                    }}
+                    sx={{
+                      flexGrow: 1,
+                      cursor: "pointer",
+                      borderRadius: 1,
+                      p: 0.5,
+                      "&:hover": { bgcolor: "action.hover" },
+                    }}
+                  >
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                      {e.description} — {expenseAmount(e)}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                      {(e.shared_with.length > 0
+                        ? `Paid by ${e.payer_name} · split with ${e.shared_with.join(", ")}`
+                        : `Paid by ${e.payer_name}`) + ` · added ${addedOn(e.created_at)}`}
+                    </Typography>
+                    <Typography variant="caption" color="primary" sx={{ display: "block" }}>
+                      Tap to see the breakdown ›
+                    </Typography>
+                  </Box>
+                  <Button
+                    size="small"
+                    color="error"
+                    onClick={() => removeExpense(e.id)}
+                    disabled={removingId === e.id}
+                  >
+                    {removingId === e.id ? "Removing…" : "Delete"}
+                  </Button>
+                </Stack>
+                <Divider sx={{ mt: 1 }} />
+              </Box>
+            ))}
           </Stack>
           <Typography variant="subtitle2" sx={{ mt: 2 }}>
-            Total: {amountWithCurrency(total, tripCurrency)}
+            Total spent: {amountWithCurrency(total, tripCurrency)}
           </Typography>
 
           <Divider sx={{ my: 2 }} />
@@ -546,59 +535,38 @@ export default function ExpensesSection({
                 Everyone&apos;s even. 🎉
               </Typography>
             ) : (
-              <Stack spacing={0.5}>
-                {settlements.map((s, i) => (
-                  <Typography key={i} variant="body2">
-                    <strong>{s.from}</strong> pays <strong>{s.to}</strong> {money(s.amount_cents)}
-                  </Typography>
-                ))}
+              <Stack spacing={0.5} sx={{ alignItems: "flex-start" }}>
+                {settlements.map((s, i) => {
+                  const myName = members.find((m) => m.user_id === currentUserId)?.name;
+                  const toMember = members.find((m) => m.name === s.to);
+                  if (s.from === myName && toMember) {
+                    return (
+                      <Button
+                        key={i}
+                        size="small"
+                        variant="outlined"
+                        sx={{ textTransform: "none" }}
+                        onClick={() => {
+                          setPayTo(toMember.user_id);
+                          setPayAmount((s.amount_cents / 100).toFixed(2));
+                          setError(null);
+                          setSettleOpen(true);
+                        }}
+                      >
+                        Record: you paid {s.to} {money(s.amount_cents)}
+                      </Button>
+                    );
+                  }
+                  return (
+                    <Typography key={i} variant="body2">
+                      <strong>{s.from}</strong> pays <strong>{s.to}</strong> {money(s.amount_cents)}
+                    </Typography>
+                  );
+                })}
               </Stack>
             )}
           </Box>
 
-          {members.some((m) => m.user_id !== currentUserId) && (
-            <>
-              <Divider sx={{ my: 2 }} />
-              <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                Settle up — record a payment
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                Already paid someone back? Record it here so the balances stay right.
-              </Typography>
-              <Box component="form" onSubmit={recordPayment} sx={{ mb: 2 }}>
-                <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-                  <TextField
-                    select
-                    label="I paid…"
-                    value={payTo}
-                    onChange={(e) => setPayTo(e.target.value)}
-                    size="small"
-                    sx={{ minWidth: 140 }}
-                    helperText="Pick a person"
-                  >
-                    {members
-                      .filter((m) => m.user_id !== currentUserId)
-                      .map((m) => (
-                        <MenuItem key={m.user_id} value={m.user_id}>
-                          {m.name}
-                        </MenuItem>
-                      ))}
-                  </TextField>
-                  <TextField
-                    label={`Amount (${tripCurrency})`}
-                    value={payAmount}
-                    onChange={(e) => setPayAmount(e.target.value)}
-                    size="small"
-                    placeholder="25.00"
-                    inputMode="decimal"
-                  />
-                  <Button type="submit" variant="outlined" disabled={paying}>
-                    {paying ? "Recording…" : "Record"}
-                  </Button>
-                </Stack>
-              </Box>
-            </>
-          )}
 
           {recordedPayments.length > 0 && (
             <>
@@ -936,6 +904,88 @@ export default function ExpensesSection({
           </Button>
         </Stack>
       </Box>
+
+      {/* Click an expense → see its breakdown */}
+      <Dialog
+        open={detailExpense !== null}
+        onClose={() => setDetailExpense(null)}
+        fullWidth
+        maxWidth="xs"
+      >
+        {detailExpense && (
+          <>
+            <DialogTitle>
+              {detailExpense.description} — {expenseAmount(detailExpense)}
+            </DialogTitle>
+            <DialogContent>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                Paid by {detailExpense.payer_name}
+              </Typography>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: "block", mb: 1.5 }}
+              >
+                {detailExpense.split_mode === "custom"
+                  ? "Split by custom amounts."
+                  : detailExpense.split_mode === "itemized"
+                    ? "Split by item, with tax, service and tip shared in proportion."
+                    : "Split evenly."}
+              </Typography>
+              <Stack spacing={0.75}>
+                {detailExpense.breakdown.map((b, i) => (
+                  <Stack key={i} direction="row" sx={{ justifyContent: "space-between" }}>
+                    <Typography variant="body2">{b.name}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                      {amountWithCurrency(b.share_cents, detailExpense.currency)}
+                    </Typography>
+                  </Stack>
+                ))}
+              </Stack>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setDetailExpense(null)}>Close</Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
+
+      {/* Tap a settle-up suggestion → record the payment */}
+      <Dialog
+        open={settleOpen}
+        onClose={() => !paying && setSettleOpen(false)}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>Record a payment</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            You paid {members.find((m) => m.user_id === payTo)?.name ?? "them"}. Adjust
+            the amount if you only paid part of it.
+          </Typography>
+          {error && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {error}
+            </Alert>
+          )}
+          <TextField
+            label={`Amount (${tripCurrency})`}
+            value={payAmount}
+            onChange={(e) => setPayAmount(e.target.value)}
+            size="small"
+            fullWidth
+            inputMode="decimal"
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setSettleOpen(false)} disabled={paying}>
+            Cancel
+          </Button>
+          <Button variant="contained" onClick={() => recordPayment()} disabled={paying}>
+            {paying ? "Recording…" : "Record"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Paper>
   );
 }
