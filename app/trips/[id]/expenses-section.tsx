@@ -774,27 +774,42 @@ export default function ExpensesSection({
                     : ""}
                 </Typography>
                 {targetCents > 0 && customSumCents < targetCents && (
-                  <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
-                    {members.map((m) => (
-                      <Button
-                        key={m.user_id}
-                        size="small"
-                        onClick={() => {
-                          const remainder = targetCents - customSumCents;
-                          const currentCents = Math.round(
-                            (parseFloat(customAmounts[m.user_id] ?? "") || 0) * 100,
-                          );
-                          setCustomAmounts((prev) => ({
-                            ...prev,
-                            [m.user_id]: ((currentCents + remainder) / 100).toFixed(2),
-                          }));
-                        }}
-                      >
-                        + {money(targetCents - customSumCents)} to{" "}
-                        {m.user_id === currentUserId ? "you" : m.name}
-                      </Button>
-                    ))}
-                  </Stack>
+                  <Box
+                    sx={{
+                      mt: 0.5,
+                      p: 1.5,
+                      borderRadius: 1,
+                      bgcolor: "action.hover",
+                      border: 1,
+                      borderColor: "primary.light",
+                    }}
+                  >
+                    <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+                      {money(targetCents - customSumCents)} left — put it on someone:
+                    </Typography>
+                    <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
+                      {members.map((m) => (
+                        <Button
+                          key={m.user_id}
+                          size="small"
+                          variant="outlined"
+                          onClick={() => {
+                            const remainder = targetCents - customSumCents;
+                            const currentCents = Math.round(
+                              (parseFloat(customAmounts[m.user_id] ?? "") || 0) * 100,
+                            );
+                            setCustomAmounts((prev) => ({
+                              ...prev,
+                              [m.user_id]: ((currentCents + remainder) / 100).toFixed(2),
+                            }));
+                          }}
+                        >
+                          + {money(targetCents - customSumCents)} to{" "}
+                          {m.user_id === currentUserId ? "you" : m.name}
+                        </Button>
+                      ))}
+                    </Stack>
+                  </Box>
                 )}
               </Stack>
             )}
