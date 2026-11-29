@@ -17,20 +17,13 @@
 
 ## What I Did
 
-<!--
-Write what you did in no less than 2 paragraphs, in your own words, with full
-technical detail. DO NOT use AI for this — your teacher checks.
--->
-[You write this in your own words.]
+For this homework, I built my Group Travel App.  With the help of Claude, I followed the build plan, non-functional requirements, technical requirements, and created an architecture decision record.  I dog fed Claude my product specs and my homework assignment and had Claude guide me through each step. I also manually crossed off the checklist in our homework assignment and moved every ticket in the backlog that I worked on with Claude.  I manually tested each ticket to ensure it works for both on the organizer and the member side.  I then made changes based on the result of the test.  There are still a few tickets left in the backlog that will be a part of the AI agent that we will be working on later in this project so that is put on hold, but every ticket has been completed.  I will slowly work on the presentation but I am going to prioritize learning to become a better technical architect and to continue learning the technical side.
 
 ## What I Learned
 
-<!--
-Write what you learned in no less than 2 paragraphs, in your own words: the
-details, what you'd do differently next time, and how it helps in team work.
-DO NOT use AI for this — your teacher checks.
--->
-[You write this in your own words.]
+I really wasn't sure what to expect or how my app would look based on being told that we can continue to build even if we skip the prototyping section.  Well, I learned if I want the presentation and function to be a specific way, that creating wireframes and prototypes prior to building with Claude can be really useful and can prevent time on rebuilding.  I'm glad I still took this approach because it was interesting to see how Claude would build the app using epics and features in the backlog.  I can understand how Claude was able to develop screens based on user story, problems to solve, task goals, expected deliverables, use cases to support, scope/definition of done, acceptance criteria, and the technical requirements.  It is all starting to make sense why all those components are so important in order for Claude to build my vision.  I also learned what RLS, ADR, SQL is and the value it brings to the development process.
+
+During the process, I did forget to ensure that Claude uses the skills I added to the repo. Yikes!  I thought Claude would automatically use the skills and realized it wasn't even in the same repo.  I then moved the skills to this repo but then realized I needed to set up a hook for Claude to automatically use the skills. I set up the hook in the end which will now work after starting a new session but lesson learned!
 
 ## Before You Submit — Checklist
 
@@ -38,5 +31,5 @@ DO NOT use AI for this — your teacher checks.
 - [x] The database saves information and reads it back (trips persist across login)
 - [x] Row-Level Security is on (each person sees only data for trips they belong to)
 - [x] No secret keys are in the GitHub repository
-- [x] At least three ADRs in docs/adr (there are 11)
+- [x] At least three ADRs in docs/adr (there are 12)
 - [x] A database diagram in the docs folder
