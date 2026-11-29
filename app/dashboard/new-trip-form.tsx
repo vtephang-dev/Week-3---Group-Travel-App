@@ -112,12 +112,12 @@ export default function NewTripForm() {
             />
           </Stack>
           <TextField
-            label="Main currency"
+            label="Trip currency"
             select
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
             fullWidth
-            helperText="The currency the group settles up in."
+            helperText="What the whole group settles up in — shared by everyone on this trip."
           >
             {CURRENCIES.map((c) => (
               <MenuItem key={c.code} value={c.code}>

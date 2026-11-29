@@ -105,16 +105,15 @@ export default async function DashboardPage() {
           Signed in as {user.email}
         </Typography>
 
+        {(!profile?.display_name || profile.display_name.includes("@")) && (
+          <Alert severity="info">
+            👋 Welcome! Add your <strong>display name</strong> below so your group
+            sees your name instead of your email — and pick a display currency if
+            you like.
+          </Alert>
+        )}
+
         {pendingForMe.length > 0 && <PendingInvites invites={pendingForMe} />}
-
-        <NewTripForm />
-
-        <HomeCurrencyForm
-          userId={user.id}
-          current={profile?.home_currency ?? null}
-          displayName={profile?.display_name ?? null}
-          email={user.email ?? ""}
-        />
 
         <Paper variant="outlined" sx={{ p: 3 }}>
           <Typography variant="h6" sx={{ mb: 1 }}>
@@ -126,7 +125,7 @@ export default async function DashboardPage() {
             </Alert>
           ) : tripList.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
-              No trips yet. Add your first one above!
+              No trips yet. Add one below!
             </Typography>
           ) : (
             <List>
@@ -143,6 +142,15 @@ export default async function DashboardPage() {
             </List>
           )}
         </Paper>
+
+        <NewTripForm />
+
+        <HomeCurrencyForm
+          userId={user.id}
+          current={profile?.home_currency ?? null}
+          displayName={profile?.display_name ?? null}
+          email={user.email ?? ""}
+        />
       </Box>
     </Container>
   );

@@ -122,11 +122,12 @@ export default function HomeCurrencyForm({
       <Divider sx={{ mb: 2 }} />
 
       <Typography variant="subtitle1" sx={{ mb: 0.5 }}>
-        Home currency
+        Your display currency
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Amounts always settle up in each trip&apos;s own currency. If you pick a
-        home currency here, every trip also shows an approximate total in it.
+        This is just for you. Each trip still settles up in its own trip
+        currency; if you pick one here, every trip also shows an approximate
+        total in it.
       </Typography>
       <TextField
         label="Show amounts in"

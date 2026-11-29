@@ -148,10 +148,8 @@ export default function MembersSection({
       )}
 
       <Alert severity="info" icon={false} sx={{ mb: 3 }}>
-        🔒 <strong>Who can see this trip:</strong> only the people added to it. Your
-        plans, arrivals, and expense details are visible to trip members only —
-        anyone you haven&apos;t invited can&apos;t see anything. Only the organizer can
-        remove a member, and a removed person loses access right away.
+        🔒 <strong>Private to members.</strong> Only people on this trip can see
+        its plans, arrivals, and costs. Only the organizer can remove someone.
       </Alert>
 
       <Typography variant="subtitle2" sx={{ mb: 1 }}>
