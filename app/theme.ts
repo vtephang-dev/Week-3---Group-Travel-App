@@ -9,6 +9,8 @@ const theme = createTheme({
     secondary: { main: "#ff8f00" }, // warm amber
   },
   shape: { borderRadius: 10 },
+  // Slightly larger base text so the app reads comfortably on phones (#12).
+  typography: { fontSize: 15, body2: { fontSize: "0.95rem" } },
 });
 
 export default theme;

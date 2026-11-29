@@ -503,83 +503,102 @@ export default function ExpensesSection({
           </Typography>
 
           <Divider sx={{ my: 2 }} />
-          {allSettled && (
-            <Alert severity="success" sx={{ mb: 2 }}>
-              All settled up — nobody owes anything. 🎉
-            </Alert>
-          )}
-          <Typography variant="subtitle2" sx={{ mb: 1 }}>
-            Balances
-          </Typography>
-          <Stack spacing={0.5} sx={{ mb: 2 }}>
-            {balances.map((b) => {
-              const label =
-                b.net_cents > 0
-                  ? `is owed ${money(b.net_cents)}`
-                  : b.net_cents < 0
-                    ? `owes ${money(-b.net_cents)}`
-                    : "is settled up";
-              return (
-                <Typography key={b.user_id} variant="body2">
-                  {b.name}
-                  {b.user_id === currentUserId ? " (you)" : ""} {label}
-                </Typography>
-              );
-            })}
-          </Stack>
-
-          <Typography variant="subtitle2" sx={{ mb: 1 }}>
-            Settle up (fewest payments)
-          </Typography>
-          {settlements.length === 0 ? (
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Everyone&apos;s even. 🎉
+          <Box
+            sx={{
+              p: 2,
+              mb: 2,
+              borderRadius: 2,
+              border: 1,
+              borderColor: "primary.light",
+              bgcolor: "action.hover",
+            }}
+          >
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
+              Balance summary
             </Typography>
-          ) : (
+            {allSettled && (
+              <Alert severity="success" sx={{ mb: 2 }}>
+                All settled up — nobody owes anything. 🎉
+              </Alert>
+            )}
             <Stack spacing={0.5} sx={{ mb: 2 }}>
-              {settlements.map((s, i) => (
-                <Typography key={i} variant="body2">
-                  <strong>{s.from}</strong> pays <strong>{s.to}</strong> {money(s.amount_cents)}
-                </Typography>
-              ))}
+              {balances.map((b) => {
+                const label =
+                  b.net_cents > 0
+                    ? `is owed ${money(b.net_cents)}`
+                    : b.net_cents < 0
+                      ? `owes ${money(-b.net_cents)}`
+                      : "is settled up";
+                return (
+                  <Typography key={b.user_id} variant="body2">
+                    {b.name}
+                    {b.user_id === currentUserId ? " (you)" : ""} {label}
+                  </Typography>
+                );
+              })}
             </Stack>
-          )}
 
-          <Divider sx={{ my: 2 }} />
-          <Typography variant="subtitle2" sx={{ mb: 1 }}>
-            Record a payment you made
-          </Typography>
-          <Box component="form" onSubmit={recordPayment} sx={{ mb: 2 }}>
-            <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <TextField
-                select
-                label="I paid…"
-                value={payTo}
-                onChange={(e) => setPayTo(e.target.value)}
-                size="small"
-                sx={{ minWidth: 140 }}
-              >
-                {members
-                  .filter((m) => m.user_id !== currentUserId)
-                  .map((m) => (
-                    <MenuItem key={m.user_id} value={m.user_id}>
-                      {m.name}
-                    </MenuItem>
-                  ))}
-              </TextField>
-              <TextField
-                label={`Amount (${tripCurrency})`}
-                value={payAmount}
-                onChange={(e) => setPayAmount(e.target.value)}
-                size="small"
-                placeholder="25.00"
-                inputMode="decimal"
-              />
-              <Button type="submit" variant="outlined" disabled={paying}>
-                {paying ? "Recording…" : "Record"}
-              </Button>
-            </Stack>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+              Settle up (fewest payments)
+            </Typography>
+            {settlements.length === 0 ? (
+              <Typography variant="body2" color="text.secondary">
+                Everyone&apos;s even. 🎉
+              </Typography>
+            ) : (
+              <Stack spacing={0.5}>
+                {settlements.map((s, i) => (
+                  <Typography key={i} variant="body2">
+                    <strong>{s.from}</strong> pays <strong>{s.to}</strong> {money(s.amount_cents)}
+                  </Typography>
+                ))}
+              </Stack>
+            )}
           </Box>
+
+          {members.some((m) => m.user_id !== currentUserId) && (
+            <>
+              <Divider sx={{ my: 2 }} />
+              <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                Settle up — record a payment
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                Already paid someone back? Record it here so the balances stay right.
+              </Typography>
+              <Box component="form" onSubmit={recordPayment} sx={{ mb: 2 }}>
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                  <TextField
+                    select
+                    label="I paid…"
+                    value={payTo}
+                    onChange={(e) => setPayTo(e.target.value)}
+                    size="small"
+                    sx={{ minWidth: 140 }}
+                    helperText="Pick a person"
+                  >
+                    {members
+                      .filter((m) => m.user_id !== currentUserId)
+                      .map((m) => (
+                        <MenuItem key={m.user_id} value={m.user_id}>
+                          {m.name}
+                        </MenuItem>
+                      ))}
+                  </TextField>
+                  <TextField
+                    label={`Amount (${tripCurrency})`}
+                    value={payAmount}
+                    onChange={(e) => setPayAmount(e.target.value)}
+                    size="small"
+                    placeholder="25.00"
+                    inputMode="decimal"
+                  />
+                  <Button type="submit" variant="outlined" disabled={paying}>
+                    {paying ? "Recording…" : "Record"}
+                  </Button>
+                </Stack>
+              </Box>
+            </>
+          )}
 
           {recordedPayments.length > 0 && (
             <>
@@ -625,6 +644,9 @@ export default function ExpensesSection({
       )}
 
       <Divider sx={{ my: 2 }} />
+      <Typography variant="subtitle2" sx={{ mb: 1 }}>
+        Add an expense
+      </Typography>
       <Box component="form" onSubmit={addExpense}>
         <Stack spacing={2}>
           {error && <Alert severity="error">{error}</Alert>}

@@ -107,15 +107,6 @@ export default async function DashboardPage() {
 
         {pendingForMe.length > 0 && <PendingInvites invites={pendingForMe} />}
 
-        <NewTripForm />
-
-        <HomeCurrencyForm
-          userId={user.id}
-          current={profile?.home_currency ?? null}
-          displayName={profile?.display_name ?? null}
-          email={user.email ?? ""}
-        />
-
         <Paper variant="outlined" sx={{ p: 3 }}>
           <Typography variant="h6" sx={{ mb: 1 }}>
             Trips ({tripList.length})
@@ -126,7 +117,7 @@ export default async function DashboardPage() {
             </Alert>
           ) : tripList.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
-              No trips yet. Add your first one above!
+              No trips yet. Add one below!
             </Typography>
           ) : (
             <List>
@@ -143,6 +134,15 @@ export default async function DashboardPage() {
             </List>
           )}
         </Paper>
+
+        <NewTripForm />
+
+        <HomeCurrencyForm
+          userId={user.id}
+          current={profile?.home_currency ?? null}
+          displayName={profile?.display_name ?? null}
+          email={user.email ?? ""}
+        />
       </Box>
     </Container>
   );

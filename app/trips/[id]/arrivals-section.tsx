@@ -236,6 +236,7 @@ export default function ArrivalsSection({
             onChange={(e) => setArriveAt(e.target.value)}
             size="small"
             slotProps={{ inputLabel: { shrink: true } }}
+            helperText="Use the destination's local time."
           />
           <TextField
             label="Where (airport, station…)"
