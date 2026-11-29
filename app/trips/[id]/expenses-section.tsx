@@ -450,9 +450,13 @@ export default function ExpensesSection({
                   <Box
                     role="button"
                     tabIndex={0}
+                    aria-label={`${e.description}, ${expenseAmount(e)}. View breakdown.`}
                     onClick={() => setDetailExpense(e)}
                     onKeyDown={(ev) => {
-                      if (ev.key === "Enter" || ev.key === " ") setDetailExpense(e);
+                      if (ev.key === "Enter" || ev.key === " ") {
+                        ev.preventDefault();
+                        setDetailExpense(e);
+                      }
                     }}
                     sx={{
                       flexGrow: 1,
@@ -460,6 +464,11 @@ export default function ExpensesSection({
                       borderRadius: 1,
                       p: 0.5,
                       "&:hover": { bgcolor: "action.hover" },
+                      "&:focus-visible": {
+                        outline: "2px solid",
+                        outlineColor: "primary.main",
+                        outlineOffset: 2,
+                      },
                     }}
                   >
                     <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -470,8 +479,13 @@ export default function ExpensesSection({
                         ? `Paid by ${e.payer_name} · split with ${e.shared_with.join(", ")}`
                         : `Paid by ${e.payer_name}`) + ` · added ${addedOn(e.created_at)}`}
                     </Typography>
-                    <Typography variant="caption" color="primary" sx={{ display: "block" }}>
-                      Tap to see the breakdown ›
+                    <Typography
+                      variant="caption"
+                      color="primary"
+                      sx={{ display: "block" }}
+                      aria-hidden="true"
+                    >
+                      View breakdown ›
                     </Typography>
                   </Box>
                   <Button
