@@ -1,17 +1,16 @@
 name: CI
 
-# Runs the money test set (and lint) on every pull request and push to main,
-# so the split math is checked automatically before anything merges.
-# (Ticket F.4 — set up CI and the money test set.)
+# Runs the quality checks on every push to any branch, and on pull requests
+# into main, so problems are caught early — before anything reaches the live app.
+# (Week 5 — CI/CD + QA.)
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
 
 jobs:
-  test:
+  quality-checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,3 +23,23 @@ jobs:
         run: npm run lint
       - name: Money test set (split engine)
         run: npm test
+      - name: Build + typecheck
+        run: npm run build
+        env:
+          # Placeholder values so the app compiles. They connect to nothing
+          # real and are not secrets — the build only needs them to be present.
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+      - name: Security scan — production deps (blocking)
+        # The gate that can stop a merge: fails only on high/critical
+        # vulnerabilities in the code that actually ships to users. (UR-6.2.1.)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Security scan — all deps (report only)
+        # Also reports dev/test tooling issues for visibility, but never
+        # fails the build — those tools never ship to users.
+        continue-on-error: true
+        run: npm audit
+      - name: Claude Skills gate-check
+        # Fails the build if a Week 1 skill loses its frontmatter name or
+        # description, so a push can't silently disable a skill. (Item #3.)
+        run: node scripts/check-skills.mjs
