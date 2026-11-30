@@ -17,7 +17,9 @@ export function splitEqual(amount_cents: number, user_ids: string[]): Record<str
   const base = Math.floor(amount_cents / n);
   let remainder = amount_cents - base * n;
   for (const id of user_ids) {
-    out[id] = base + (remainder > 0 ? 1 : 0);
+    // TEMP DELIBERATE BUG (Week 5 CI proof): drop the leftover cents so the
+    // shares no longer sum to the total. This will be reverted immediately.
+    out[id] = base;
     if (remainder > 0) remainder--;
   }
   return out;
