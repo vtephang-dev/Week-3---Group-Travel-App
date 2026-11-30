@@ -149,5 +149,7 @@ erDiagram
 
 Notes:
 - Every table has Row-Level Security on, scoped to trip members through `trip_id`.
+- Editing or deleting an `expenses` row is further restricted to the payer
+  (`paid_by = auth.uid()`) — not just any trip member; see ADR-0015.
 - `profiles.id` matches the Supabase Auth user id.
 - Money is always stored as whole cents plus a currency code (no floating-point money).
