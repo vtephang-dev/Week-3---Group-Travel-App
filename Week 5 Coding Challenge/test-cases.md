@@ -42,6 +42,17 @@ real accounts on separate browsers/devices.
 3. The invite went to **pending**; the copy-link button worked. ✅
 4. The balance displayed as expected. ✅
 
+**Results table**
+
+| Step | What you did | What should happen | What actually happened | Pass/Fail |
+|---|---|---|---|---|
+| 1 | Create a trip (name, destination, dates, currency) and submit | Trip opens directly and appears in "Your trips" | Trip opened directly and appeared in the list | ✅ Pass |
+| 2 | Add an even-split expense while the only member | Expense saves, listed "Paid by \<organizer\>" | Saved and listed correctly | ✅ Pass |
+| 3 | Invite a member by email and copy the join link | Invite shows pending; join link is copyable | Invite went to pending; copy-link worked | ✅ Pass |
+| 4 | View the balance / summary | Balance reflects the recorded expense | Balance displayed as expected | ✅ Pass |
+
+**Pass percentage:** 4 of 4 steps passed (100%).
+
 **Status:** ✅ Pass
 **Notes (UX, non-blocking):** returning to the dashboard shows the "Add a trip" form above the trip list (change-list #3); the Expenses page is visually cluttered (#18).
 
@@ -79,6 +90,17 @@ real accounts on separate browsers/devices.
 3. After recording the payment, the balance **settled to zero** ("settled up"). ✅
 4. The member had **no Decide button**; the organizer-only rule held (UI hidden + database trigger). ✅
 
+**Results table**
+
+| Step | What you did | What should happen | What actually happened | Pass/Fail |
+|---|---|---|---|---|
+| 1 | Open the join link / accept the pending invite | Member is added and can see shared trip data | Accepted; saw the shared trip, tabs, and the organizer's expense | ✅ Pass |
+| 2 | View your balance (what you owe) | Shows the member owes the organizer the $36.71 share | Showed member owes the organizer $36.71 | ✅ Pass |
+| 3 | Record the payment you made to the organizer | Balance settles to zero | Settled to zero ("settled up") | ✅ Pass |
+| 4 | Attempt to Decide an idea as a non-organizer | No Decide control is available (UI + database) | No Decide button; organizer-only rule held | ✅ Pass |
+
+**Pass percentage:** 4 of 4 steps passed (100%).
+
 **Status:** ✅ Pass
 **Notes (UX, non-blocking):** no onboarding prompt to set display name / home currency on first join (#15); the "settled up" status is hard to notice (#19).
 
@@ -86,3 +108,5 @@ real accounts on separate browsers/devices.
 
 ### Summary
 Both scenarios **passed** — all core functionality works across the organizer and member roles, on desktop and phone. No functional defects were found. Observations gathered during testing are tracked separately in [docs/qa-change-list.md](../docs/qa-change-list.md) as UX improvements and backlog, not test failures.
+
+**Overall pass percentage:** 2 of 2 scenarios passed (100%); 8 of 8 step checks passed.
