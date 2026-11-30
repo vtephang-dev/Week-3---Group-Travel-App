@@ -8,7 +8,9 @@
 ## Documents
 1. Notion — Product Specs (Week 2 MVP, use cases + requirements):
    https://app.notion.com/p/My-Week-2-Coding-Challenge-Product-Specs-Template-e0c328a6376283b8a3b78126fec0f735
-2. Other: Pull request for this work — https://github.com/vtephang-dev/Week-3---Group-Travel-App/pull/18
+2. Notion — Manual test case scenarios (TC-01 and TC-02, on the instructor's Test Case Scenario Template):
+   https://agate-clownfish-38a.notion.site/Test-Case-Scenario-Template-428328a6376280dca4fbcae3b6da3bed?source=copy_link
+3. Other: Pull request for this work — https://github.com/vtephang-dev/Week-3---Group-Travel-App/pull/18
 
 ---
 
