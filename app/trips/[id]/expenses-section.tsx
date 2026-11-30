@@ -36,6 +36,7 @@ export type Expense = {
   amount_cents: number;
   currency: string;
   created_at: string;
+  paid_by: string;
   payer_name: string;
   shared_with: string[]; // names
   split_mode: string;
@@ -51,6 +52,7 @@ export type RemovedExpense = {
   description: string;
   amount_cents: number;
   currency: string;
+  paid_by: string;
   payer_name: string;
   removed_at: string;
 };
@@ -488,14 +490,16 @@ export default function ExpensesSection({
                       View breakdown ›
                     </Typography>
                   </Box>
-                  <Button
-                    size="small"
-                    color="error"
-                    onClick={() => removeExpense(e.id)}
-                    disabled={removingId === e.id}
-                  >
-                    {removingId === e.id ? "Removing…" : "Delete"}
-                  </Button>
+                  {e.paid_by === currentUserId && (
+                    <Button
+                      size="small"
+                      color="error"
+                      onClick={() => removeExpense(e.id)}
+                      disabled={removingId === e.id}
+                    >
+                      {removingId === e.id ? "Removing…" : "Delete"}
+                    </Button>
+                  )}
                 </Stack>
                 <Divider sx={{ mt: 1 }} />
               </Box>
@@ -612,13 +616,15 @@ export default function ExpensesSection({
                   {e.description} — {expenseAmount(e)} · paid by{" "}
                   {e.payer_name} · removed {addedOn(e.removed_at)}
                 </Typography>
-                <Button
-                  size="small"
-                  onClick={() => restoreExpense(e.id)}
-                  disabled={removingId === e.id}
-                >
-                  {removingId === e.id ? "Restoring…" : "Restore"}
-                </Button>
+                {e.paid_by === currentUserId && (
+                  <Button
+                    size="small"
+                    onClick={() => restoreExpense(e.id)}
+                    disabled={removingId === e.id}
+                  >
+                    {removingId === e.id ? "Restoring…" : "Restore"}
+                  </Button>
+                )}
               </Stack>
             ))}
           </Stack>

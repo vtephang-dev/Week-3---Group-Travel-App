@@ -192,6 +192,7 @@ export default async function TripPage({
       currency: e.currency ?? "USD",
       created_at: e.created_at,
       split_mode: e.split_mode ?? "even",
+      paid_by: e.paid_by,
       payer_name: nameOf(e.paid_by),
       shared_with: mySplits.map((s) => nameOf(s.user_id)),
       breakdown: mySplits.map((s) => ({ name: nameOf(s.user_id), share_cents: s.share_cents })),
@@ -209,6 +210,7 @@ export default async function TripPage({
       description: e.description,
       amount_cents: e.amount_cents,
       currency: e.currency ?? "USD",
+      paid_by: e.paid_by,
       payer_name: nameOf(e.paid_by),
       removed_at: e.deleted_at as string,
     }));
