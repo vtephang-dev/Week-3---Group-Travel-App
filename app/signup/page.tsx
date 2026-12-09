@@ -17,7 +17,11 @@ import Link from "@mui/material/Link";
 function nextDest() {
   if (typeof window === "undefined") return "/dashboard";
   const n = new URLSearchParams(window.location.search).get("next");
-  return n && n.startsWith("/") ? n : "/dashboard";
+  // Reject protocol-relative ("//evil.com") and backslash ("/\evil.com") targets,
+  // which browsers resolve to another origin, so only genuine same-site paths pass.
+  return n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\")
+    ? n
+    : "/dashboard";
 }
 
 export default function SignupPage() {

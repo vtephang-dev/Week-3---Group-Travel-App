@@ -14,11 +14,15 @@ import Alert from "@mui/material/Alert";
 import Link from "@mui/material/Link";
 
 // Where to go after auth: a same-site "next" path if present, else the dashboard.
-// The leading-slash check blocks open-redirects to other sites.
+// Only genuine same-site paths are accepted, to block open redirects.
 function nextDest() {
   if (typeof window === "undefined") return "/dashboard";
   const n = new URLSearchParams(window.location.search).get("next");
-  return n && n.startsWith("/") ? n : "/dashboard";
+  // Reject protocol-relative ("//evil.com") and backslash ("/\evil.com") targets,
+  // which browsers resolve to another origin, so only genuine same-site paths pass.
+  return n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\")
+    ? n
+    : "/dashboard";
 }
 
 export default function LoginPage() {

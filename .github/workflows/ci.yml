@@ -9,11 +9,19 @@ on:
     branches: [main]
   push:
 
+# Least privilege: CI only reads the repo — no step pushes — so the token
+# is scoped to read-only. (Week 6 security hardening, pentest Finding F-07.)
+permissions:
+  contents: read
+
 jobs:
   quality-checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Don't leave the GITHUB_TOKEN in .git/config; no later step pushes.
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
